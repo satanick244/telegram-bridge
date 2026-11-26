@@ -9,9 +9,9 @@ import catalogMedia from './data/catalog-media.json';
 import CategoryPhoto from './components/CategoryPhoto.jsx';
 import Storefront from './storefront/Storefront.jsx';
 import { unitOf, productCategories, categoryImages, units } from '../shared/catalog.js';
-import './theme.css';
 import Account from './account/Account.jsx';
 import RiskWorkspace from './risk/RiskWorkspace.jsx';
+import './theme.css';
 const SteelWorkspace = React.lazy(() => import('./steel/SteelWorkspace.jsx'));
 import {rangeLabel} from '../shared/pricing.js';
 
@@ -38,7 +38,7 @@ function ProductImage({ type = 'coil', className = '', sizes = '(max-width: 650p
   return <CategoryPhoto kind={type} className={'steel-art product-photo '+className} sizes={sizes} priority={priority}/>;
 }
 function PortPhoto() {
-  return <div className="port-visual" aria-hidden="true"><CategoryPhoto kind="port" alt="" priority sizes="(max-width: 760px) 100vw, 850px"/><div className="port-photo-grid"/><span className="port-coordinate">GLOBAL SUPPLY / CONNECTED TRADE</span></div>;
+  return <div className="port-visual" aria-hidden="true"><CategoryPhoto kind="port" alt="" priority sizes="(max-width: 760px) 90vw, 42vw"/></div>;
 }
 function PhotoCredits() {
   return <div className="media-credits"><p className="muted">以下为真实摄影作品，仅用于工业品类与港口场景示意，不代表当前供应商、库存批次、检验结果或实际物流航次。展示经过适配裁切、缩放与 WebP 压缩。照片来源与许可如下。</p>{Object.entries(catalogMedia).map(([key,m]) => <article key={key}><CategoryPhoto kind={key} sizes="120px"/><div><h3>{m.alt}</h3><p>{m.author}</p><a href={m.source} target="_blank" rel="noreferrer">原始作品 <ExternalLink size={12}/></a><a href={m.licenseUrl} target="_blank" rel="noreferrer">{m.license} <ExternalLink size={12}/></a></div></article>)}</div>;
@@ -150,7 +150,7 @@ function Overview(ctx) {
   const {data,go,setModal,exportOrders}=ctx;
   const total=data.orders.reduce((a,x)=>a+x.total,0), volume=data.orders.filter(x=>unitOf(x)==='吨').reduce((a,x)=>a+x.quantity,0), active=data.orders.filter(x=>x.status!=='已完成').length;
   return <div className="page-enter"><PageHead eyebrow="INDUPORT / BUSINESS INTELLIGENCE" title="业务总览" description="采购、供应与出口履约，一处协同。" actions={<><span className="date-chip"><Clock3 size={15}/>{new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'})}</span><button className="btn primary" onClick={()=>setModal({type:'addProduct'})}><Plus size={17}/>发布商品</button></>}/>
-    <section className="hero"><div className="hero-copy"><span className="hero-eyebrow"><span/> BUILT FOR GLOBAL STEEL TRADE</span><h2>全球钢材，<br/>高效流转<span>。</span></h2><p>从钢材选品、出口报价，到订单交付。连接供应与市场，掌握贸易全程。</p><div className="hero-actions"><button className="btn dark" onClick={()=>go('market')}>探索全球采购市场 <ArrowUpRight size={17}/></button><button className="hero-link" onClick={()=>go('onboarding')}>申请供应商入驻 <ArrowRight size={16}/></button></div><div className="hero-trust"><span><ShieldCheck size={14}/>供应商目录</span><i/><span><Globe2 size={14}/>全球贸易协作</span><i/><span><Ship size={14}/>全链路订单管理</span></div></div><PortPhoto/><div className="hero-floating"><span className="floating-icon"><Globe2 size={19}/></span><span><strong>INDUPORT / GLOBAL NETWORK</strong><small>MATERIALS. MARKETS. MOMENTUM.</small></span><span className="online-dot"/></div></section>
+    <section className="hero"><div className="hero-copy"><h2>全球钢材，<br/>高效流转<span>。</span></h2><p>从钢材选品、出口报价，到订单交付。连接供应与市场，掌握贸易全程。</p><div className="hero-actions"><button className="btn dark" onClick={()=>go('market')}>探索全球采购市场 <ArrowUpRight size={17}/></button><button className="hero-link" onClick={()=>go('onboarding')}>申请供应商入驻 <ArrowRight size={16}/></button></div><div className="hero-trust"><span><ShieldCheck size={14}/>供应商目录</span><i/><span><Globe2 size={14}/>全球贸易协作</span><i/><span><Ship size={14}/>全链路订单管理</span></div></div><PortPhoto/></section>
     <div className="stats-grid">
       <Stat icon={DollarSign} label="订单总金额" value={'$'+money(total)} meta="USD" detail={`${data.orders.length} 笔贸易订单`} tone="orange"/>
       <Stat icon={ShoppingBag} label="进行中订单" value={active.toString().padStart(2,'0')} meta="笔" detail={`${data.orders.filter(x=>x.status==='待确认').length} 笔待确认订单`} tone="blue"/>

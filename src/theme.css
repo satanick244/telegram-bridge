@@ -9,16 +9,17 @@
   --ip-warning-soft: #fff7e9;
   --ip-danger: #b33c42;
   --ip-danger-soft: #fff1f2;
-  --ip-ink: #20374e;
-  --ip-muted: #63778b;
+  --ip-ink: #22354a;
+  --ip-muted: #516477;
   --ip-line: #dfe7ef;
   --ip-surface: #fff;
-  --ip-surface-subtle: #f6f8fb;
+  --ip-surface-subtle: #f4f7fa;
   --ip-radius: 12px;
   --ip-control-radius: 8px;
   --ip-card-shadow: 0 3px 14px #18334f05;
   --ip-font:
-    "DM Sans Variable", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    "DM Sans Variable", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC",
+    system-ui, sans-serif;
   /* Compatibility aliases for the existing page components. */
   --ip-blue: var(--ip-primary);
   --ip-teal: var(--ip-primary);
@@ -33,12 +34,14 @@
 }
 body,
 .app-shell,
-.app-shell .main-shell,
 .is-storefront,
 .is-storefront .main-shell {
   background: var(--ip-surface);
   color: var(--ip-ink);
   font-family: var(--ip-font);
+}
+.app-shell .main-shell {
+  background: var(--ip-surface-subtle);
 }
 body {
   -webkit-font-smoothing: antialiased;
@@ -491,14 +494,6 @@ input[type="checkbox"] {
   overflow: hidden;
   box-shadow: var(--ip-card-shadow);
 }
-.sf-storefront .sf-hero-image:after {
-  background: linear-gradient(
-    90deg,
-    #123457e8 0%,
-    #12345785 55%,
-    #1234570a 100%
-  );
-}
 .sf-storefront
   :is(
     .sf-entry-cards > button,
@@ -643,42 +638,6 @@ input[type="checkbox"] {
     animation-duration: 0.01ms !important;
   }
 }
-/* A light dashboard hero keeps the same readable blue/white palette on phones. */
-.app-shell .hero .port-visual {
-  left: 48%;
-  z-index: 0;
-  opacity: 0.8;
-  background: #f4f8fd;
-}
-.app-shell .hero .port-visual:after {
-  background: linear-gradient(90deg, #f4f8fd 0%, #f4f8fdcc 18%, #f4f8fd00 85%);
-}
-.app-shell .hero-copy {
-  z-index: 2;
-}
-.app-shell .hero h2 > span {
-  color: var(--ip-primary);
-}
-.app-shell .hero-eyebrow,
-.app-shell .hero-trust,
-.app-shell .hero-copy > p {
-  color: var(--ip-muted);
-}
-.app-shell .hero-trust > span svg {
-  color: var(--ip-primary);
-}
-.app-shell .hero-floating {
-  background: #fffffff0;
-  border-color: var(--ip-line);
-  color: var(--ip-ink);
-}
-@media (max-width: 760px) {
-  .app-shell .hero .port-visual {
-    left: 30%;
-    opacity: 0.2;
-  }
-}
-
 .app-shell .join-card h4,
 .app-shell .join-card strong {
   color: var(--ip-ink);
@@ -689,4 +648,308 @@ input[type="checkbox"] {
 .sf-storefront .sf-quick-rfq input {
   border-color: #ccd9e5;
   border-radius: var(--ip-control-radius);
+}
+
+/* Keep copy on a solid surface, independent of the photo's brightness. */
+.app-shell .hero,
+.sf-storefront .sf-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: stretch;
+  padding: 0;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #edf3f9;
+}
+.app-shell .hero-copy,
+.sf-storefront .sf-hero-text {
+  width: auto;
+  padding: clamp(22px, 3vw, 42px);
+  align-self: center;
+}
+.app-shell .hero h2,
+.sf-storefront .sf-hero h1 {
+  margin: 0;
+  color: var(--ip-ink);
+  font-size: clamp(27px, 3vw, 40px);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+.app-shell .hero h2 > span {
+  color: var(--ip-primary);
+}
+.app-shell .hero-copy > p,
+.sf-storefront .sf-hero p {
+  margin: 14px 0 0;
+  color: var(--ip-muted);
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: normal;
+}
+.app-shell .hero .port-visual,
+.sf-storefront .sf-hero-image {
+  position: relative;
+  inset: auto;
+  width: auto;
+  height: auto;
+  min-height: 210px;
+  opacity: 1;
+  z-index: 0;
+}
+.sf-storefront .sf-hero-image {
+  grid-column: 2;
+  grid-row: 1;
+}
+.sf-storefront .sf-hero-text {
+  grid-column: 1;
+  grid-row: 1;
+}
+.app-shell .hero .port-visual > img,
+.sf-storefront .sf-hero-image > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+}
+.app-shell .hero .port-visual::after,
+.sf-storefront .sf-hero-image::after {
+  content: none;
+}
+.app-shell .hero-actions,
+.app-shell .hero-trust {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.app-shell .hero-trust > span {
+  color: var(--ip-muted);
+  font-size: 12px;
+}
+.app-shell .hero-trust i {
+  display: none;
+}
+.app-shell .hero-link,
+.app-shell .hero-actions .btn.dark,
+.sf-storefront .sf-hero-text > button {
+  min-height: 40px;
+  font-size: 14px;
+  border-radius: var(--ip-control-radius);
+}
+.app-shell .hero-link:hover {
+  color: var(--ip-primary-hover);
+}
+
+/* Legacy dark panels now use light surfaces and matching text colors. */
+.app-shell .profit-result-card {
+  color: var(--ip-ink);
+  background: #edf4fc;
+}
+.app-shell .profit-result-card.negative {
+  background: var(--ip-danger-soft);
+  border-color: #ecc4c7;
+}
+.app-shell .profit-result-card.negative h2,
+.app-shell .profit-result-card.negative h2 > span {
+  color: var(--ip-danger);
+}
+.app-shell
+  :is(.profit-eyebrow, .profit-mini-stats strong, .onboarding-benefit strong),
+.app-shell .onboarding-aside > h2,
+.sf-storefront :is(.sf-rfq-step strong, .sf-sourcing-banner h2) {
+  color: var(--ip-ink);
+}
+.app-shell
+  :is(
+    .profit-result-card > p,
+    .profit-mini-stats span,
+    .profit-mini-stats small,
+    .onboarding-aside > p,
+    .onboarding-benefit small,
+    .onboarding-aside-foot,
+    .bottom-banner p,
+    .cost-lines > div,
+    .onboarding-steps > span,
+    .empty p
+  ),
+.sf-storefront
+  :is(
+    .sf-rfq-step small,
+    .sf-sourcing-banner p,
+    .sf-sourcing-banner .sf-eyebrow,
+    .sf-page-intro > p,
+    .sf-page-intro > .sf-eyebrow,
+    .sf-empty > p,
+    .sf-form-intro > p
+  ) {
+  color: var(--ip-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.app-shell :is(.cost-lines strong, .onboarding-inner > h2),
+.sf-storefront
+  :is(.sf-empty > h3, .sf-rfq-form-card > h2, .sf-form-intro > h3) {
+  color: var(--ip-ink);
+}
+.app-shell .dirty-warning {
+  color: var(--ip-warning);
+  font-size: 13px;
+}
+.app-shell .onboarding-steps > .current {
+  color: var(--ip-primary);
+  font-weight: 600;
+}
+.app-shell .onboarding-steps > span i {
+  color: var(--ip-muted);
+}
+.app-shell .onboarding-aside {
+  background: #edf3f9;
+}
+.app-shell .profit-mini-stats {
+  border-color: var(--ip-line);
+}
+.app-shell :is(.onboarding-logo, .onboarding-benefit > svg) {
+  color: var(--ip-primary);
+}
+.app-shell .onboarding-logo {
+  background: var(--ip-primary-soft);
+  border-color: var(--ip-line);
+}
+.app-shell .onboarding-aside-foot {
+  border-color: var(--ip-line);
+}
+.app-shell .bottom-banner > button {
+  color: var(--ip-primary);
+  font-size: 13px;
+}
+.app-shell :is(.profit-form .field, .onboarding-steps > span) {
+  font-size: 13px;
+}
+.app-shell .field .input-unit input {
+  border: 0;
+  background: transparent;
+  min-width: 0;
+}
+.app-shell .input-unit > span {
+  color: var(--ip-muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.app-shell
+  :is(
+    .muted,
+    .form-note,
+    .stat-top,
+    .stat-detail,
+    .stat-value small,
+    .search-shortcut,
+    .nav-label span,
+    .workspace-switch small
+  ),
+.sf-storefront
+  :is(
+    .sf-product-spec,
+    .sf-product-meta,
+    .sf-product-meta strong,
+    .sf-product-meta > span:last-child,
+    .sf-entry-cards small,
+    .sf-category-link > small
+  ) {
+  color: var(--ip-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.app-shell .sidebar .nav-item {
+  font-size: 13px;
+}
+.app-shell .join-card p {
+  font-size: 12px;
+}
+.app-shell .join-card button {
+  font-size: 12px;
+}
+.app-shell .table-wrap td {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.app-shell .stat-card {
+  border-radius: var(--ip-radius);
+}
+.app-shell .stat-detail {
+  white-space: normal;
+}
+.app-shell .green-text {
+  color: var(--ip-success) !important;
+}
+.account-page
+  :is(
+    .account-card form > p,
+    .account-card aside > p,
+    .account-card aside strong
+  ) {
+  color: var(--ip-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.account-page .account-card label {
+  color: var(--ip-ink);
+  font-size: 14px;
+}
+.account-page .account-card :is(input, select) {
+  font-size: 15px;
+}
+.account-page input::placeholder,
+.app-shell input::placeholder,
+.app-shell textarea::placeholder,
+.sf-storefront input::placeholder {
+  color: var(--ip-muted);
+  opacity: 1;
+}
+.sf-storefront .sf-search input {
+  font-size: 14px;
+}
+.sf-storefront .sf-category-link {
+  font-size: 13px;
+}
+.sf-storefront .sf-entry-cards > button > span > span {
+  font-size: 12px;
+}
+.sf-storefront .sf-entry-cards img {
+  border-radius: 6px;
+}
+
+@media (max-width: 760px) {
+  .app-shell .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell .hero .port-visual {
+    min-height: 145px;
+  }
+}
+@media (max-width: 560px) {
+  .sf-storefront .sf-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sf-storefront .sf-hero-image {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 140px;
+  }
+  .sf-storefront .sf-entry-cards img {
+    display: none;
+  }
+  .sf-storefront .sf-entry-cards strong {
+    font-size: 14px;
+  }
+  .app-shell .bottom-banner {
+    flex-wrap: wrap;
+  }
+  .app-shell .onboarding-steps {
+    gap: 4px;
+  }
+  .app-shell .onboarding-steps > span {
+    font-size: 12px;
+  }
 }

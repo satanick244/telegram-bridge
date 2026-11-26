@@ -5,7 +5,7 @@ const media=JSON.parse(fs.readFileSync(new URL('../src/data/catalog-media.json',
 async function search(page,q){await page.getByRole('textbox',{name:'搜索商品',exact:true}).fill(q);await page.getByRole('textbox',{name:'搜索商品',exact:true}).press('Enter');}
 test('all public and workspace pages render without browser errors',async({page})=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- for(const route of ['market','factories','sourcing','services','overview','products','inquiries','orders','profit','logistics','documents','suppliers','onboarding','settings']){await page.goto('/#'+route);await expect(page.locator('h1')).toBeVisible();}
+ for(const route of ['market','shop','factories','sourcing','services','overview','products','inquiries','orders','profit','logistics','documents','suppliers','onboarding','settings']){await page.goto('/#'+route);await expect(page.locator('h1')).toBeVisible();}
  expect(errors).toEqual([]);
 });
 test('category deep link, search, prices, favorites, comparison and catalog language work',async({page})=>{
@@ -32,11 +32,36 @@ test('supplier application approval and industrial product listing work',async({
  await page.goto('/#products');await page.getByRole('button',{name:'发布商品',exact:true}).click();const d=page.getByRole('dialog');await d.getByLabel('商品名称 *',{exact:true}).fill('测试工业电钻');await d.getByLabel('所属供应商 *').selectOption({label:'Test Tool Factory'});await d.getByLabel('商品品类 *').selectOption('电动工具');await expect(d.getByLabel('计量单位 *')).toHaveValue('件');await d.getByLabel('型号 / 牌号 *').fill('TEST-20');await d.getByLabel('产品规格 *').fill('20V');await d.getByLabel('出口单价（USD / 单位）*').fill('49');await d.getByLabel('采购成本（CNY / 单位）*').fill('200');await d.getByLabel('可售库存 *').fill('500');await d.getByLabel('最小起订量 *').fill('10');await d.getByRole('button',{name:'确认发布商品'}).click();await page.getByRole('button',{name:'查看记录'}).click();await expect(page.locator('tr').filter({hasText:'测试工业电钻'})).toContainText('件');
 });
 test('desktop and mobile layouts fit all routes; category drawer is usable',async({page})=>{
- await page.setViewportSize({width:390,height:844});for(const route of ['market','factories','sourcing','services','overview','products','inquiries','orders','profit','logistics','documents','suppliers','onboarding','settings']){await page.goto('/#'+route);await expect(page.locator('h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)}
+ await page.setViewportSize({width:390,height:844});for(const route of ['market','shop','factories','sourcing','services','overview','products','inquiries','orders','profit','logistics','documents','suppliers','onboarding','settings']){await page.goto('/#'+route);await expect(page.locator('h1')).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)}
  await page.goto('/#market');await page.getByRole('button',{name:'全部分类',exact:true}).click();await page.getByRole('dialog').getByRole('button',{name:/工具与工厂耗品/}).click();await expect(page.locator('.sf-product-card')).toHaveCount(12);
 });
 test('catalog photographs and attribution load without external asset requests',async({page})=>{
- const external=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:3001'))external.push(r.url())});await page.goto('/#market');await expect(page.locator('.sf-product-card').first()).toBeVisible();const srcs=new Set();for(let round=0;round<4;round++){for(const img of await page.locator('.sf-product-visual img').all()){await img.scrollIntoViewIfNeeded();await expect.poll(()=>img.evaluate(i=>i.complete&&i.naturalWidth>100)).toBe(true);srcs.add(await img.getAttribute('src'))}const next=page.getByRole('button',{name:'下一页',exact:true});if(await next.isDisabled())break;await next.click()}expect(srcs.size).toBe(16);await page.getByRole('button',{name:'照片来源与许可',exact:true}).click();await expect(page.locator('.media-credits article')).toHaveCount(Object.keys(media).length);expect(external).toEqual([]);
+ const external=[];page.on('request',r=>{if(!r.url().startsWith('http://127.0.0.1:3001'))external.push(r.url())});await page.goto('/#shop');await expect(page.locator('.sf-product-card').first()).toBeVisible();const srcs=new Set();for(let round=0;round<4;round++){for(const img of await page.locator('.sf-product-visual img').all()){await img.scrollIntoViewIfNeeded();await expect.poll(()=>img.evaluate(i=>i.complete&&i.naturalWidth>100)).toBe(true);srcs.add(await img.getAttribute('src'))}const next=page.getByRole('button',{name:'下一页',exact:true});if(await next.isDisabled())break;await next.click()}expect(srcs.size).toBe(16);await page.getByRole('button',{name:'照片来源与许可',exact:true}).click();await expect(page.locator('.media-credits article')).toHaveCount(Object.keys(media).length);expect(external).toEqual([]);
 });
 
 test('selection detail clearly requests confirmation and has no direct checkout',async({page})=>{await page.goto('/#market');await search(page,'20V 无刷充电式电钻');await page.locator('.sf-product-card').getByRole('button',{name:'20V 无刷充电式电钻',exact:true}).click();const d=page.getByRole('dialog');await expect(d).toContainText('$25–$80');await expect(d.getByRole('button',{name:'创建采购订单'})).toHaveCount(0);await d.getByRole('button',{name:'提交采购询价'}).click();await expect(page.getByLabel('采购数量（件）*')).toHaveValue('1');});
+
+test('home categories open a dedicated shop with shareable filters and browser history', async ({ page }) => {
+  await page.goto('/#market');
+  await expect(page.locator('.sf-hero')).toBeVisible();
+  await expect(page.locator('.sf-product-card')).toHaveCount(0);
+  await page.locator('.sf-discovery-intro').getByRole('button', { name: '电气与新能源' }).click();
+  await expect(page).toHaveURL(/#shop\?category=electrical$/);
+  await expect(page.getByRole('heading', { level: 1, name: '电气与新能源' })).toBeVisible();
+  await expect(page.locator('.sf-hero')).toHaveCount(0);
+  await expect(page.locator('.sf-product-card')).toHaveCount(6);
+  await expect(page.locator('.sf-product-visual img').first()).toHaveAttribute('src', /\/(solar|meter)-/);
+  await page.reload();
+  await expect(page.locator('.sf-product-card')).toHaveCount(6);
+
+  const categories = page.getByRole('complementary', { name: '商品分类' });
+  await categories.getByRole('button', { name: /安全防护用品/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '安全防护用品' })).toBeVisible();
+  await expect(page.locator('.sf-product-card')).toHaveCount(6);
+  await expect(page.locator('.sf-product-visual img').first()).toHaveAttribute('src', /\/(helmet|gloves)-/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1, name: '电气与新能源' })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.sf-hero')).toBeVisible();
+  await expect(page.locator('.sf-product-card')).toHaveCount(0);
+});

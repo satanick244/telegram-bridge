@@ -18,7 +18,7 @@ async function gloves(page) {
   const search = page.getByRole("textbox", { name: "搜索商品", exact: true });
   await search.fill("手套");
   await search.press("Enter");
-  return page.locator(".sf-product-visual img").first();
+  return page.locator(".sf-shop .sf-product-visual img").first();
 }
 
 test("hero loads eagerly and product cards use small immutable local WebP variants", async ({
@@ -79,13 +79,13 @@ test("missing originals show an accessible placeholder without broken images", a
   await page.route("**/images/gloves.jpg", (r) => r.abort());
   await gloves(page);
   await expect(
-    page.locator(".sf-product-visual .photo-unavailable").first(),
+    page.locator(".sf-shop .sf-product-visual .photo-unavailable").first(),
   ).toBeVisible();
   await expect(
-    page.locator(".sf-product-visual .photo-unavailable").first(),
+    page.locator(".sf-shop .sf-product-visual .photo-unavailable").first(),
   ).toHaveAttribute("role", "img");
   await expect(
-    page.locator(".sf-product-visual .photo-unavailable").first(),
+    page.locator(".sf-shop .sf-product-visual .photo-unavailable").first(),
   ).toHaveAttribute("aria-label", "品类照片暂不可用");
 });
 

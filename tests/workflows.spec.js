@@ -44,7 +44,7 @@ test('selection detail clearly requests confirmation and has no direct checkout'
 test('home categories open a dedicated shop with shareable filters and browser history', async ({ page }) => {
   await page.goto('/#market');
   await expect(page.locator('.sf-hero')).toBeVisible();
-  await expect(page.locator('.sf-product-card')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: '热门商品' }).locator('.sf-product-card')).toHaveCount(4);
   await page.locator('.sf-discovery-intro').getByRole('button', { name: '电气与新能源' }).click();
   await expect(page).toHaveURL(/#shop\?category=electrical$/);
   await expect(page.getByRole('heading', { level: 1, name: '电气与新能源' })).toBeVisible();
@@ -63,5 +63,12 @@ test('home categories open a dedicated shop with shareable filters and browser h
   await expect(page.getByRole('heading', { level: 1, name: '电气与新能源' })).toBeVisible();
   await page.goBack();
   await expect(page.locator('.sf-hero')).toBeVisible();
-  await expect(page.locator('.sf-product-card')).toHaveCount(0);
+  const featured = page.getByRole('region', { name: '热门商品' });
+  await expect(featured.locator('.sf-product-card')).toHaveCount(4);
+  await featured.getByRole('button', { name: /^查看商品 / }).first().click();
+  await expect(page.getByRole('dialog', { name: '商品详情' })).toBeVisible();
+  await page.getByRole('button', { name: '关闭', exact: true }).click();
+  await featured.getByRole('link', { name: '查看全部商品' }).click();
+  await expect(page).toHaveURL(/#shop$/);
+  await expect(page.getByRole('heading', { level: 1, name: '商品商城' })).toBeVisible();
 });
